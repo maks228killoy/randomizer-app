@@ -1,0 +1,267 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #080808;
+  --card: #191919;
+  --card2: #222222;
+  --yellow: #ffdd00;
+  --text: #ffffff;
+  --muted: #999999;
+  --border: #303030;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#app {
+  max-width: 600px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 22px 18px 100px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: var(--yellow);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+h1 {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+h2 {
+  font-size: 20px;
+  margin-bottom: 15px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.yellow-button {
+  background: var(--yellow);
+  color: #080808;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  width: 100%;
+  font-weight: 800;
+  font-size: 16px;
+  transition: .2s;
+}
+
+.yellow-button:active {
+  transform: scale(.97);
+}
+
+.secondary-button {
+  background: var(--card2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 18px;
+  min-height: 110px;
+}
+
+.tile .emoji {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.tile p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.wheel-wrap {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  margin: 25px auto;
+  width: min(100%, 340px);
+}
+
+#wheel {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pointer {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 29px;
+  z-index: 2;
+}
+
+.wheel-result {
+  text-align: center;
+  padding: 18px;
+  background: var(--card2);
+  border-radius: 15px;
+  margin-bottom: 15px;
+}
+
+.wheel-result strong {
+  color: var(--yellow);
+  font-size: 23px;
+}
+
+input {
+  width: 100%;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: white;
+  border-radius: 12px;
+  padding: 14px;
+  outline: none;
+  margin: 8px 0;
+}
+
+input:focus {
+  border-color: var(--yellow);
+}
+
+.option {
+  background: var(--card2);
+  border-radius: 12px;
+  padding: 13px;
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tabs {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  background: #111111;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 4px calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.tab span:first-child {
+  font-size: 21px;
+}
+
+.tab.active {
+  color: var(--yellow);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.probability-circle {
+  width: 230px;
+  height: 230px;
+  margin: 20px auto;
+}
+
+.rare {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.94);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-direction: column;
+  animation: appear .35s ease;
+}
+
+.rare h1 {
+  color: var(--yellow);
+  font-size: 36px;
+}
+
+.rare .emoji {
+  font-size: 55px;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 360px) {
+  #app { padding: 16px 12px 95px; }
+  .tile { padding: 14px; }
+}
+
