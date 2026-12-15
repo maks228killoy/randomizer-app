@@ -33,6 +33,7 @@ let mode = "random";
 let weights = [];
 let spinning = false;
 let rotation = 0;
+let chanceRotation = 0;
 let lastWinner = "";
 let activeSet = null;
 
@@ -146,60 +147,56 @@ function homePage() {
 }
 
 function chancesPage() {
-  const factors = data.games;
   return `
-    <section class="card">
-      <h1>🎯 Шансы</h1>
-      <p class="subtitle">Выбери принцип расчёта вероятности.</p>
-      <div class="grid" style="margin-top:16px">
-        <div class="tile" onclick="setMode('random')">
-          <div class="emoji">🎲</div><b>Рандом</b>
-          <p>Случайные вероятности</p>
-        </div>
-        <div class="tile" onclick="setMode('factors')">
-          <div class="emoji">🧠</div><b>По факторам</b>
-          <p>Учитываем твои предпочтения</p>
-        </div>
-      </div>
-      <div class="option"><b>Текущий режим</b><strong style="color:var(--yellow)">${mode==="random"?"Рандом":"По факторам"}</strong></div>
+    <section class="page-intro">
+      <p class="eyebrow">ВЕРОЯТНОСТИ</p>
+      <h1>Кому сегодня повезёт?</h1>
+      <p class="subtitle">Рассчитай шансы для своих вариантов, а затем запусти розыгрыш.</p>
     </section>
-    ${mode==="factors"?`
-      <section class="card">
-        <h2>Мои игры</h2>
-        <p class="subtitle">Добавляй названия и оценивай интерес к каждой игре.</p>
-        <input id="gameName" placeholder="Название игры">
-        <button class="yellow-button" onclick="addGame()">+ Добавить игру</button>
-      </section>
-      ${factors.map((g,i)=>`
-        <section class="card">
-          <div class="option"><b>${escapeHTML(g.name)}</b>${button("Удалить",`removeGame(${i})`)}</div>
-          <label>Желание играть: <b id="d${i}">${g.desire}/10</b></label>
-          <input type="range" min="0" max="10" value="${g.desire}" oninput="updateFactor(${i},'desire',this.value)">
-          <label>Осталось достижений: <b id="a${i}">${g.achievements}</b></label>
-          <input type="number" min="0" max="500" value="${g.achievements}" oninput="updateFactor(${i},'achievements',this.value)">
-          <label>Неизученного контента: <b id="c${i}">${g.content}/10</b></label>
-          <input type="range" min="0" max="10" value="${g.content}" oninput="updateFactor(${i},'content',this.value)">
-          <label>Давно не запускал: </label>
-          <input type="checkbox" ${g.days?'checked':''} onchange="updateFactor(${i},'days',this.checked?1:0)">
-          <div class="subtitle">Желание играть имеет наибольший вес.</div>
-        </section>`).join("")}
-      ${factors.length?button("Рассчитать шансы","calculateFactors()","yellow-button"):""}
-    `:`
-      <section class="card">
-        <h2>Случайные вероятности</h2>
-        <p class="subtitle">Приложение случайно распределит шансы между вариантами. Все варианты получат ненулевую вероятность.</p>
-        <input id="randomItems" placeholder="Например: GTA, Minecraft, CS2">
-        <button class="yellow-button" onclick="randomChances()">Рассчитать</button>
-      </section>
-    `}
-    <section class="card">
-      <h2>Круг вероятностей</h2>
-      <div id="probabilityResults" class="subtitle">Здесь появятся результаты расчёта.</div>
-      <div class="wheel-wrap"><canvas id="chanceWheel" width="600" height="600"></canvas></div>
-      <button class="yellow-button" onclick="spinChance()">🎯 Испытать удачу</button>
+    <section class="card chance-setup">
+      <div class="mode-switch">
+        <button class="mode-button ${mode==="random"?"active":""}" onclick="setMode('random')">
+          <span>🎲</span><b>Рандом</b><small>Случайные шансы</small>
+        </button>
+        <button class="mode-button ${mode==="factors"?"active":""}" onclick="setMode('factors')">
+          <span>🧠</span><b>По факторам</b><small>На основе интереса</small>
+        </button>
+      </div>
+      ${mode==="factors"?`
+        <div class="section-heading"><h2>Мои игры</h2><p class="subtitle">Добавь игры и оцени, насколько хочешь в них вернуться.</p></div>
+        <div class="add-game-row">
+          <input id="gameName" placeholder="Например, Cyberpunk 2077">
+          <button class="add-button" onclick="addGame()">＋</button>
+        </div>
+        ${factors.length?factors.map((g,i)=>`
+          <div class="factor-card">
+            <div class="factor-title"><b>${escapeHTML(g.name)}</b>${button("Убрать",`removeGame(${i})`,"tiny-button")}</div>
+            <label>Желание играть <b id="d${i}">${g.desire}/10</b></label>
+            <input class="range-input" type="range" min="0" max="10" value="${g.desire}" oninput="updateFactor(${i},'desire',this.value)">
+            <div class="factor-grid">
+              <div><label>Осталось достижений</label><input type="number" min="0" max="500" value="${g.achievements}" oninput="updateFactor(${i},'achievements',this.value)"></div>
+              <div><label>Новый контент (0–10)</label><input type="number" min="0" max="10" value="${g.content}" oninput="updateFactor(${i},'content',this.value)"></div>
+            </div>
+            <label class="check-option"><input type="checkbox" ${g.days?"checked":""} onchange="updateFactor(${i},'days',this.checked?1:0)"> Давно не запускал</label>
+          </div>`).join(""):`<div class="empty-state">Пока нет игр. Добавь хотя бы две, чтобы рассчитать шансы.</div>`}
+        ${factors.length>=2?button("Рассчитать вероятности","calculateFactors()","yellow-button"):""}
+      `: `
+        <div class="section-heading"><h2>Твои варианты</h2><p class="subtitle">Введи названия через запятую или каждое с новой строки.</p></div>
+        <textarea id="randomItems" class="chance-textarea" placeholder="Cyberpunk 2077&#10;Minecraft&#10;Red Dead Redemption 2"></textarea>
+        <button class="yellow-button" onclick="randomChances()">Рассчитать вероятности</button>
+      `}
+    </section>
+    <section class="card chance-result-card">
+      <div class="section-heading"><h2>Распределение шансов</h2><p class="subtitle" id="chanceHint">После расчёта здесь появятся вероятности.</p></div>
+      <div class="chance-visual">
+        <div class="chance-pointer">▼</div>
+        <canvas id="chanceWheel" width="600" height="600"></canvas>
+      </div>
+      <div id="probabilityResults" class="probability-list"><div class="empty-state">Сначала рассчитай шансы для своих вариантов.</div></div>
+      <button class="yellow-button" id="chanceSpinButton" onclick="spinChance()" disabled>🎯 Испытать удачу</button>
+      <p class="helper-text">Колесо остановится на выбранном варианте. Размер сектора соответствует его вероятности.</p>
     </section>`;
 }
-
 function choicePage() {
   return `
     <h1>🎲 Случайный выбор</h1>
@@ -313,7 +310,7 @@ function drawWheel() {
   const canvas=$("#wheel");
   if(canvas) paint(canvas,currentItems,currentItems.map(()=>1),rotation);
   const c=$("#chanceWheel");
-  if(c && weights.length) paint(c,currentItems,weights,0);
+  if(c && weights.length) paint(c,currentItems,weights,chanceRotation);
 }
 
 function paint(canvas,items,ws,angle=0) {
@@ -406,28 +403,50 @@ function finishSpin(index,probability) {
 }
 
 function spinChance() {
-  if(spinning||!weights.length||!currentItems.length)return;
+  if(spinning || !weights.length || !currentItems.length) return;
+  const total=weights.reduce((a,b)=>a+b,0);
+  if(!total) return;
   spinning=true;
-  const sum=weights.reduce((a,b)=>a+b,0);
-  const target=Math.random()*sum;
-  let acc=0,index=0;
-  for(let i=0;i<weights.length;i++){
-    acc+=weights[i];
-    if(target<acc){index=i;break;}
+  const btn=$("#chanceSpinButton");
+  if(btn) btn.disabled=true;
+  const pick=Math.random()*total;
+  let acc=0,index=weights.length-1;
+  for(let i=0;i<weights.length;i++){acc+=weights[i];if(pick<acc){index=i;break;}}
+  const probability=weights[index]/total*100;
+  const before=weights.slice(0,index).reduce((a,b)=>a+b,0)/total*Math.PI*2;
+  const slice=weights[index]/total*Math.PI*2;
+  const target=-before-slice/2;
+  const current=chanceRotation;
+  const fullTurns=Math.PI*2*(5+Math.floor(Math.random()*3));
+  const end=current+fullTurns+target-(((current-target)%(Math.PI*2)+Math.PI*2)%(Math.PI*2));
+  const began=performance.now();
+  const duration=data.settings.animations?4400:20;
+  function frame(now){
+    const t=Math.min(1,(now-began)/duration);
+    const eased=1-Math.pow(1-t,4);
+    chanceRotation=current+(end-current)*eased;
+    const canvas=$("#chanceWheel");
+    if(canvas) paint(canvas,currentItems,weights,chanceRotation);
+    if(t<1) requestAnimationFrame(frame);
+    else {
+      chanceRotation=end%(Math.PI*2);
+      spinning=false;
+      if(btn) btn.disabled=false;
+      const result=$("#probabilityResults");
+      const winner=currentItems[index];
+      const hint=$("#chanceHint");
+      if(hint) hint.textContent="Результат розыгрыша";
+      const chosen=document.querySelector('[data-prob-index="'+index+'"]');
+      if(chosen) chosen.classList.add("winner-row");
+      addHistory(winner,"Шансы");
+      if(probability<10) rareEffect(probability);
+    }
   }
-  const probability=weights[index]/sum*100;
-  const angle=Math.PI*2*(1-probability/100)*Math.random();
-  const c=$("#chanceWheel");
-  if(c)paint(c,currentItems,weights,angle);
-  const result=$("#probabilityResults");
-  if(result)result.innerHTML=`Выбранный вариант: <b>${escapeHTML(currentItems[index])}</b> · ${probability.toFixed(1)}%`;
-  addHistory(currentItems[index],"Шансы");
-  if(probability<10)rareEffect(probability);
-  spinning=false;
+  requestAnimationFrame(frame);
 }
 
 function rareEffect(probability) {
-  const title=probability<1?"🤯 HOLY SHIT?!":probability<3?"🔥 PERFECT!":probability<7?"⚡ AMAZING!":"😮 NICE!";
+  const title=probability<1?"👑 IMPOSSIBLE?!":probability<3?"🤯 HOLY SHIT!":probability<7?"🔥 PERFECT!":"😮 NICE!";
   if(!data.settings.animations && !data.settings.confetti)return;
   const el=document.createElement("div");
   el.className="rare";
@@ -457,12 +476,14 @@ function setMode(m) {
 
 function randomChances() {
   const text=$("#randomItems").value;
-  const items=text.split(",").map(x=>x.trim()).filter(Boolean);
-  if(items.length<2)return alert("Добавь хотя бы два варианта.");
+  const items=text.split(/[\\n,]+/).map(x=>x.trim()).filter(Boolean);
+  if(items.length<2)return alert("Добавь минимум два варианта.");
   currentItems=items;
   currentName="Случайные шансы";
   const raw=items.map(()=>Math.random()+.05);
-  weights=raw.map(x=>x/raw.reduce((a,b)=>a+b,0)*100);
+  const total=raw.reduce((a,b)=>a+b,0);
+  weights=raw.map(x=>x/total*100);
+  chanceRotation=0;
   showProbabilities();
 }
 
@@ -503,12 +524,16 @@ function calculateFactors() {
 function showProbabilities() {
   const el=$("#probabilityResults");
   el.innerHTML=currentItems.map((item,i)=>`
-    <div class="option">
-      <span>${escapeHTML(item)}</span>
-      <b style="color:var(--yellow)">${weights[i].toFixed(1)}%</b>
+    <div class="probability-row" data-prob-index="${i}">
+      <div class="probability-name"><span>${escapeHTML(item)}</span><b>${weights[i].toFixed(1)}%</b></div>
+      <div class="probability-track"><i style="width:${weights[i]}%"></i></div>
     </div>`).join("");
   const c=$("#chanceWheel");
-  if(c)paint(c,currentItems,weights,0);
+  if(c) paint(c,currentItems,weights,chanceRotation);
+  const btn=$("#chanceSpinButton");
+  if(btn) btn.disabled=false;
+  const hint=$("#chanceHint");
+  if(hint) hint.textContent="Шансы рассчитаны. Теперь можно запустить колесо.";
   save();
 }
 
