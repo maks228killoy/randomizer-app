@@ -477,7 +477,7 @@ function setMode(m) {
 
 function randomChances() {
   const text=$("#randomItems").value;
-  const items=text.split(/[\\n,]+/).map(x=>x.trim()).filter(Boolean);
+  const items=text.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
   if(items.length<2)return alert("Добавь минимум два варианта.");
   currentItems=items;
   currentName="Случайные шансы";
