@@ -418,7 +418,8 @@ function spinChance() {
   const target=-before-slice/2;
   const current=chanceRotation;
   const fullTurns=Math.PI*2*(5+Math.floor(Math.random()*3));
-  const end=current+fullTurns+target-(((current-target)%(Math.PI*2)+Math.PI*2)%(Math.PI*2));
+  const delta=((target-current)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const end=current+fullTurns+delta;
   const began=performance.now();
   const duration=data.settings.animations?4400:20;
   function frame(now){
